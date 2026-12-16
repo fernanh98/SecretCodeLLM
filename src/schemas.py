@@ -1,32 +1,64 @@
-from typing import List, TypedDict, Literal, Dict, Any, Optional
-from pydantic import BaseModel
+from typing import TypedDict, Any, Optional
+from pydantic import BaseModel, Field
+from enum import Enum
 
+class TeamColor(Enum):
+    RED = "red"
+    BLUE = "blue"
+
+class AllTeamColors(Enum):
+    RED = "red"
+    BLUE = "blue"
+    NEUTRAL = "neutral"
+
+
+class Role(Enum):
+    CAPTAIN = "captain"
+    GUESSER = "guesser"
 
 class TeamWords(TypedDict):
-    red: List[str]
-    blue: List[str]
-    neutral: List[str]
-    black: str
+    red: list[str]
+    blue: list[str]
+    neutral: list[str]
+
+class Words(BaseModel):
+    separatedly: TeamWords = Field(
+        description = "Words still to be guessed but separated by team colors (Captain´s view)"
+    )
+    mixed: list[str] = Field(
+        description = "Words still to be guessed but mixed all together (Guesser´s view)"
+    )
+
+class BoardInfo(BaseModel):
+    game_words: Words
+    black_word: str
+    right_guessed_words: TeamWords = Field(
+        default = TeamWords(red=[], blue=[], neutral=[])
+    )
+    words_to_play: Words
+    known_words: list[str] = Field(default_factory=list)
 
 
 class LeftTeamWords(TypedDict):
-    red: List[str]
-    blue: List[str]
-    neutral: List[str]
+    red: list[str]
+    blue: list[str]
+    neutral: list[str]
     black: str
-    left_words: List[str]
-    known: List[str]
+    left_words: list[str]
+    known: list[str]
 
 
 class Code(BaseModel):
+    model_config = {"str_to_python": True, "validate_assignment": True}
     word: str
     number: int
     justification: str
-    words_related: List[str]
+    words_related: list[str]
 
 
 class Choice(BaseModel):
-    words: List[str]
+    model_config = {"str_to_python": True, "validate_assignment": True}
+    words: list[str]
     justification: str
 
 
@@ -61,16 +93,16 @@ class Round(BaseModel):
 
 class Results(BaseModel):
     words: TeamWords
-    team_order: List[Literal["red", "blue"]]
+    team_order: list[TeamColor]
     teams: Teams
     num_rounds: int
-    rounds_info: List[Round]
-    winner_team: Literal["red", "blue"]
+    rounds_info: list[Round]
+    winner_team: TeamColor
 
 
 class ToolCall(BaseModel):
     tool_name: str
-    args: Dict[str, Any]
+    args: dict[str, Any]
 
 
 class LLMMessage(BaseModel):
